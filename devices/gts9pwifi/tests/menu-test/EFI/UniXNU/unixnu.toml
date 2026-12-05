@@ -1,0 +1,31 @@
+# SM-X810 first test: firmware, payload discovery and menu only. No kernel is started.
+version = 1
+
+[boot]
+timeout = -1
+fallback_timeout = 600
+default = "tools"
+
+[ui]
+title = "UniXNU X810 menu test"
+
+[kits]
+autoload = false
+
+[[entry]]
+id = "tools"
+title = "Tools (log export)"
+type = "action"
+action = "tools"
+
+[[entry]]
+id = "reset"
+title = "Restart"
+type = "action"
+action = "reset"
+
+[[entry]]
+id = "shutdown"
+title = "Power off"
+type = "action"
+action = "shutdown"

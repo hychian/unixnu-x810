@@ -53,16 +53,14 @@ packages = ["{uefi}", "{uefi}/Platforms/Samsung", "{uefi}/Common/Mu", "{uefi}/Co
 # script builds it (docs/porting/packaging.md).
 # dtb = "build/example/example.dtb"
 
-# Samsung ABL looks up the splash region by this exact node and label (docs/porting/device-tree.md).
-[[bootimg.dtb_node]]
-path = "/reserved-memory/splash_region"
-props = [
-  { name = "label", type = "s", value = "cont_splash_region" },
-  { name = "reg", type = "x", value = ["0x0", "0xb8000000", "0x0", "0x2b00000"] },
-]
+# The boot image device tree is uefi-gts9pwifi Resources/DTBs/gts9pwifi.dtb (pass it with --dtb). It
+# already carries the /reserved-memory/splash_region node with label cont_splash_region at
+# 0xb8000000 + 0x2b00000 that Samsung ABL looks up, so no [[bootimg.dtb_node]] is added here.
 
 [firmware.defines]
-DEVICE_MODEL = "gts9pwifi"
+# The defines Mu-Silicium's build_uefi.py passes: model index 0, Secure Boot off.
+DEVICE_MODEL = "0"
+ENABLE_SECUREBOOT = "0"
 
 [payload]
 volume = "GTS9PWIFI"

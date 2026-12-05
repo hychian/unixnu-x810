@@ -23,6 +23,19 @@ and `docs/Hardware-Notes.md`).
 | Storage | `RamBlock` root; `ShengUfs` needs the Android + Fedora userdata layout |
 | Touch FTS1BA90A, Wi-Fi WCN6855, audio CS35L45, S Pen, keyboard | No component yet |
 
+## First test: firmware and menu only
+
+```sh
+scripts/build-menu-test.sh ../../../uefi-gts9pwifi /path/to/x810-fedroid/vendor_boot.img out-menu-test
+```
+
+builds `SILICIUM_UEFI.fd`, `boot.img` (BootShim + FD, header v4 like Fedora's) and a
+`vendor_boot.img` that keeps the Fedora release DTB and bootconfig and replaces only the
+ramdisk with a 40 MiB FAT32 payload holding `tests/menu-test/EFI/UniXNU/unixnu.toml`:
+Tools (log export), Restart and Power off. No kernel is started. Success is the menu
+titled "UniXNU X810 menu test"; the built-in menu (title "UniXNU") instead means the
+payload was not found.
+
 ## Testing on the tablet
 
 UniXNU uses the same `boot`, `init_boot`, `vendor_boot` and `dtbo` partitions as
