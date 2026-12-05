@@ -23,6 +23,25 @@ and `docs/Hardware-Notes.md`).
 | Storage | `RamBlock` root; `ShengUfs` needs the Android + Fedora userdata layout |
 | Touch FTS1BA90A, Wi-Fi WCN6855, audio CS35L45, S Pen, keyboard | No component yet |
 
+## Testing on the tablet
+
+UniXNU uses the same `boot`, `init_boot`, `vendor_boot` and `dtbo` partitions as
+Fedora, so Fedora does not boot while a UniXNU test image is installed. From
+TWRP, on the PC:
+
+```sh
+scripts/x810-boot-test.py backup ~/x810-bootset-fedora      # once, before the first test
+scripts/x810-boot-test.py flash --backup ~/x810-bootset-fedora --boot boot.img --vendor-boot vendor_boot.img
+scripts/x810-boot-test.py restore --backup ~/x810-bootset-fedora  # back to Fedora
+```
+
+The script writes only those four partitions, refuses to flash without a
+verified backup or on a tablet it cannot identify as SM-X810, and checks every
+write with a SHA-256 read-back on the tablet.
+
+The platform seed (`unique_chip_id`, 8 hex digits) lives in the ignored
+`unixnu.local.toml` of the UniXNU checkout, never in this repository.
+
 ## Next steps
 
 1. Dump `/memory` and `/proc/iomem` from the tablet and fill `dts/gts9pwifi.dts`.
