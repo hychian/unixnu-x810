@@ -17,6 +17,7 @@ and `docs/Hardware-Notes.md`).
 | --- | --- |
 | Configuration | Resolves: SoC `UniXNU-sm8550-common` 2dc650c, iPadOS 17.7.11, 7 drivers + XnuPrelink |
 | Device tree | Compiles; identity, ABL IDs and Samsung protected carveouts filled |
+| Kernel | Builds on Linux: prelinked `kernel.macho` sha256 `158f48c8328874a2a464bf88ef749ed92d1b626650fd5de303c745ab77fe1ca7` (commit 01d6165); binary kept out of this public repository |
 | Memory map | **Pending**: `/memory` banks of the 12 GiB board (read from the tablet) |
 | UEFI | `uefi-gts9pwifi` (Mu-Silicium `gts9pwifiPkg` from the X710 `gts9wifiPkg`): X810 memory map covers all 67 measured fixed carveouts; not built yet; Qualcomm DXEs are still the X710 binaries |
 | Display | `GopFramebuffer` over ABL splash at `0xb8000000`; panel ANA38407 driver pending |
