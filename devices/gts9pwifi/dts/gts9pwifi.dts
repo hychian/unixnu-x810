@@ -1,0 +1,56 @@
+/dts-v1/;
+/include/ "sm8550.dtsi"
+
+/*
+ * Samsung Galaxy Tab S9+ Wi-Fi (SM-X810, gts9pwifi).
+ * Source of the values below: the mainline Fedora port's
+ * kernel/files/sm8550-samsung-gts9wifi.dts (hychian/x810-fedroid).
+ */
+
+/ {
+    model = "Samsung Galaxy Tab S9+ Wi-Fi";
+    /* Samsung ABL selects the base DTB by the first compatibles and the legacy IDs. */
+    compatible = "qcom,kalama-mtp", "qcom,kalama", "qcom,mtp",
+                 "samsung,gts9pwifi", "samsung,gts9wifi", "qcom,sm8550";
+    qcom,msm-id = <0x218 0x20000 0x207 0x20000 0x207 0x10000 0x218 0x10000>;
+    qcom,board-id = <0x10008 0x04>;
+
+    /*
+     * PENDING: Samsung ABL patches /memory at boot; the X810 (12 GiB) bank layout
+     * has not been read from the device yet. Fill from /sys/firmware/fdt or
+     * /proc/iomem on the tablet before building a payload.
+     */
+    memory@0 {
+        device_type = "memory";
+        reg = <0 0 0 0>;
+    };
+
+    /*
+     * Board-only protected carveouts. Touching one can make the secure firmware
+     * reset the SoC with a fatal NoC error.
+     */
+    reserved-memory {
+        chipinfo@81cf4000 { reg = <0x0 0x81cf4000 0x0 0x1000>; no-map; };
+        /* Samsung's ADSP/SLPI carveout is larger than the SM8550 reference value. */
+        samsung-adspslpi@9ea00000 { reg = <0x0 0x9ea00000 0x0 0x59b4000>; no-map; };
+        sec-xbl-ramdump@a7d00000 { reg = <0x0 0xa7d00000 0x0 0x300000>; no-map; };
+        kaslr@b01ff000 { reg = <0x0 0xb01ff000 0x0 0x1000>; no-map; };
+        uh-heap@b0200000 { reg = <0x0 0xb0200000 0x0 0x40000>; no-map; };
+        uh-guest@b1000000 { reg = <0x0 0xb1000000 0x0 0x3000000>; no-map; };
+        /* ABL's preserved splash framebuffer (2800x1752); the GOP handoff source. */
+        splash_region {
+            reg = <0x0 0xb8000000 0x0 0x2b00000>;
+            label = "cont_splash_region";
+            no-map;
+        };
+        llcc-lpi@ff800000 { reg = <0x0 0xff800000 0x0 0x600000>; no-map; };
+        sec-debug-pool@880100000 { reg = <0x8 0x80100000 0x0 0xff000>; no-map; };
+        sec-reset-info@8801ff000 { reg = <0x8 0x801ff000 0x0 0x1000>; no-map; };
+        sec-log@880200000 { reg = <0x8 0x80200000 0x0 0x200000>; no-map; };
+        sec-debug-bl@880400000 { reg = <0x8 0x80400000 0x0 0x500000>; no-map; };
+        sec-pmsg@880900000 { reg = <0x8 0x80900000 0x0 0x200000>; no-map; };
+        google-debug-kinfo@880b00000 { reg = <0x8 0x80b00000 0x0 0x1000>; no-map; };
+        hdm@880b01000 { reg = <0x8 0x80b01000 0x0 0x1000>; no-map; };
+        sec-qcom-rdx@880c00000 { reg = <0x8 0x80c00000 0x0 0xad00000>; no-map; };
+    };
+};
