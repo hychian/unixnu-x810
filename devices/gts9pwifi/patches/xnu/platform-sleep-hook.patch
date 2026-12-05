@@ -1,0 +1,12 @@
+--- a/osfmk/arm64/machine_routines.c
++++ b/osfmk/arm64/machine_routines.c
+@@ -97,6 +97,9 @@
+ #include <kern/kpc.h>
+ #endif /* CONFIG_CPU_COUNTERS */
+ 
++/* Board platform-sleep entry that ArmCpu fills when platform-sleep=1; nothing calls it on this board yet. */
++void (*arm64_platform_sleep_hook)(boolean_t boot_cpu) = NULL;
++
+ #define MPIDR_CPU_ID(mpidr_el1_val)             (((mpidr_el1_val) & MPIDR_AFF0_MASK) >> MPIDR_AFF0_SHIFT)
+ #define MPIDR_CLUSTER_ID(mpidr_el1_val)         (((mpidr_el1_val) & MPIDR_AFF1_MASK) >> MPIDR_AFF1_SHIFT)
+ 
