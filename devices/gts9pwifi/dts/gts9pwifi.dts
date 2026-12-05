@@ -36,13 +36,21 @@
         sec-xbl-ramdump@a7d00000 { reg = <0x0 0xa7d00000 0x0 0x300000>; no-map; };
         kaslr@b01ff000 { reg = <0x0 0xb01ff000 0x0 0x1000>; no-map; };
         uh-heap@b0200000 { reg = <0x0 0xb0200000 0x0 0x40000>; no-map; };
-        uh-guest@b1000000 { reg = <0x0 0xb1000000 0x0 0x3000000>; no-map; };
+        /* 54 MiB on X810 (live FDT); X710 uses 48 MiB, X910 58 MiB. */
+        uh-guest@b1000000 { reg = <0x0 0xb1000000 0x0 0x3600000>; no-map; };
         /* ABL's preserved splash framebuffer (2800x1752); the GOP handoff source. */
         splash_region {
             reg = <0x0 0xb8000000 0x0 0x2b00000>;
             label = "cont_splash_region";
             no-map;
         };
+        /* TrustUI VM and its transports: present on X810, absent on X710. */
+        trust-ui-vm@f3800000 { reg = <0x0 0xf3800000 0x0 0x40ee000>; no-map; };
+        trust-ui-vm-dump@f78ee000 { reg = <0x0 0xf78ee000 0x0 0x1000>; no-map; };
+        trust-ui-vm-qrtr@f78ef000 { reg = <0x0 0xf78ef000 0x0 0x9000>; no-map; };
+        trust-ui-vm-vblk0@f78f8000 { reg = <0x0 0xf78f8000 0x0 0x4000>; no-map; };
+        trust-ui-vm-vblk1@f78fc000 { reg = <0x0 0xf78fc000 0x0 0x4000>; no-map; };
+        trust-ui-vm-swiotlb@f7900000 { reg = <0x0 0xf7900000 0x0 0x100000>; no-map; };
         llcc-lpi@ff800000 { reg = <0x0 0xff800000 0x0 0x600000>; no-map; };
         sec-debug-pool@880100000 { reg = <0x8 0x80100000 0x0 0xff000>; no-map; };
         sec-reset-info@8801ff000 { reg = <0x8 0x801ff000 0x0 0x1000>; no-map; };

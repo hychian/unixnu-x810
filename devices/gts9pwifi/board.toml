@@ -52,6 +52,14 @@ packages = ["{uefi}", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
 # script builds it (docs/porting/packaging.md).
 # dtb = "build/example/example.dtb"
 
+# Samsung ABL looks up the splash region by this exact node and label (docs/porting/device-tree.md).
+[[bootimg.dtb_node]]
+path = "/reserved-memory/splash_region"
+props = [
+  { name = "label", type = "s", value = "cont_splash_region" },
+  { name = "reg", type = "x", value = ["0x0", "0xb8000000", "0x0", "0x2b00000"] },
+]
+
 [firmware.defines]
 DEVICE_MODEL = "gts9pwifi"
 
