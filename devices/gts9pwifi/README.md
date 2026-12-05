@@ -18,7 +18,7 @@ and `docs/Hardware-Notes.md`).
 | Configuration | Resolves: SoC `UniXNU-sm8550-common` 2dc650c, iPadOS 17.7.11, 7 drivers + XnuPrelink |
 | Device tree | Compiles; identity, ABL IDs and Samsung protected carveouts filled |
 | Memory map | **Pending**: `/memory` banks of the 12 GiB board (read from the tablet) |
-| UEFI | **Pending**: base on Mu-Silicium `Platforms/Samsung/gts9wifiPkg` (X710). Its MemoryMapLib must change for X810: ADSP/SLPI ends at `0xA43B4000` (overlaps X710 "Display Demura" at `0xA2A80000`), add TrustUI `0xF3800000-0xF79FFFFF` and keep `uh_guest` 54 MiB |
+| UEFI | `uefi-gts9pwifi` (Mu-Silicium `gts9pwifiPkg` from the X710 `gts9wifiPkg`): X810 memory map covers all 67 measured fixed carveouts; not built yet; Qualcomm DXEs are still the X710 binaries |
 | Display | `GopFramebuffer` over ABL splash at `0xb8000000`; panel ANA38407 driver pending |
 | Storage | `RamBlock` root; `ShengUfs` needs the Android + Fedora userdata layout |
 | Touch FTS1BA90A, Wi-Fi WCN6855, audio CS35L45, S Pen, keyboard | No component yet |

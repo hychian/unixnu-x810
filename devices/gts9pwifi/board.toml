@@ -40,12 +40,13 @@ include_dirs = ["soc:dts"]
 # "md5" = "00000000000000000000000000000000"
 # "bytes" = 0
 
-# PENDING: no Mu-Silicium port for gts9pwifi exists yet (uefi-gts9pwifi). These paths follow
-# the Mu-Silicium layout and must match that port once it is written.
+# Mu-Silicium port uefi-gts9pwifi (Platforms/Samsung/gts9pwifiPkg, from gts9wifiPkg). The package
+# paths are those of its DeviceBuild.py, then UniXNU's packages and the Mu_Basecore tree.
 config = "gts9pwifi"
-dsc = "Platforms/Samsung/gts9pwifiPkg/gts9pwifi.dsc"
+dsc = "gts9pwifiPkg/gts9pwifi.dsc"
 fd = "Build/gts9pwifiPkg/{target}_CLANGPDB/FV/SILICIUM_UEFI.fd"
-packages = ["{uefi}", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
+submodules = ["Binaries", "Common/Mu", "Common/Mu_OEM_Sample", "Silicium-ACPI", "Silicon/Silicium/OpensslPkg/Library/OpensslLib/openssl"]
+packages = ["{uefi}", "{uefi}/Platforms/Samsung", "{uefi}/Common/Mu", "{uefi}/Common/Mu_OEM_Sample", "{uefi}/Silicon/Qualcomm", "{uefi}/Silicon/Silicium", "{uefi}/Silicium-ACPI", "{uefi}/Silicium-ACPI/Platforms/Samsung", "{uefi}/Silicium-ACPI/Silicon/Qualcomm", "{tree}/package", "{tree}/drivers/DarwinBoot", "{edk2}"]
 
 [bootimg]
 # The device tree of the boot image, relative to the build tree; a firmware preflight
