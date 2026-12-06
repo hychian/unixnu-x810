@@ -77,9 +77,13 @@ ENABLE_SECUREBOOT = "0"
 
 [payload]
 volume = "GTS9PWIFI"
-size_mib = 192
+# 64 MiB: the prelinked kernel (51 MB), trust cache and ADT fit in the 96 MiB vendor_boot ramdisk.
+# Raise it (and move to uefi-chunks) when a Data seed joins the payload.
+size_mib = 64
 loader = "firmware"
 title = "UniXNU"
+# 12 GiB board (SM-X810).
+dram_size = "0x300000000"
 kernel_args = ["-v", "serial=3"]
 
 [package]
