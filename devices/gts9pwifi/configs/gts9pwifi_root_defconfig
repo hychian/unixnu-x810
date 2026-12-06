@@ -1,0 +1,10 @@
+# Kernel configuration: CONFIG_XNU_<NAME> becomes XNU_<NAME> for the kernel build script.
+# gts9pwifi_defconfig plus the SM8550 UFS driver (ShengUfs) for the Darwin root on sda34.
+# NativeUfsBlock binds to the original IOBlockStorageDevice through scripts/build-x810-storage-bindings.py.
+CONFIG_XNU_SOURCE_CORECRYPTO14=y
+CONFIG_XNU_SOURCE_PTHREAD=y
+CONFIG_XNU_ARM_DT_PLATFORM=y
+CONFIG_XNU_ARMCPU=y
+CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
+# CONFIG_XNU_NATIVE_ADRENO is not set
+CONFIG_XNU_NATIVE_UFS=y

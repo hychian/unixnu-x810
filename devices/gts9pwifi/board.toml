@@ -10,9 +10,11 @@ description = "Samsung Galaxy Tab S9+ Wi-Fi (SM-X810)"
 kit = "gts9pwifi"
 
 [components]
-# First milestone: UEFI framebuffer and a RAM-backed root. UFS (ShengUfs) needs the X810
-# userdata layout (Android + Fedora linuxroot) before it is selected.
-include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState"]
+# First milestone: UEFI framebuffer and a RAM-backed root (gts9pwifi_defconfig).
+# ShengUfs (SM8550 UFS, with its dependencies VirtioMmioBlock and VerifiedRoot) is linked only by
+# gts9pwifi_root_defconfig (CONFIG_XNU_NATIVE_UFS); the default defconfig builds it but leaves it out.
+include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState",
+           "ShengUfs", "VirtioMmioBlock", "VerifiedRoot"]
 
 # Darwin root on sda34, the old Android userdata (Android is not used; Fedora stays on sda35
 # linuxroot). LUN 0, 4096-byte LBAs; range from x810-fedroid docs/x810-research/PARTITION-LAYOUT.md
@@ -40,6 +42,9 @@ archives = [
   "build-libpthread-kernel.py",
   "component:RamBlock",
   "component:AppleKeyStoreState",
+  "component:VirtioMmioBlock",
+  "component:ShengUfs",
+  "build-x810-storage-bindings.py",
 ]
 
 [device_tree]
