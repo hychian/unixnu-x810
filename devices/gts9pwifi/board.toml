@@ -14,6 +14,14 @@ kit = "gts9pwifi"
 # userdata layout (Android + Fedora linuxroot) before it is selected.
 include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot", "RamBlock", "GopFramebuffer", "AppleKeyStoreState"]
 
+# Darwin root on sda34, the old Android userdata (Android is not used; Fedora stays on sda35
+# linuxroot). LUN 0, 4096-byte LBAs; range from x810-fedroid docs/x810-research/PARTITION-LAYOUT.md
+# (post-split). Re-check against the tablet's GPT (scripts/x810-collect.sh) before any write.
+[userdata]
+first_lba = 3568128
+last_lba = 38792191
+lba_bytes = 4096
+
 [kernel]
 defconfig = "gts9pwifi_defconfig"
 
