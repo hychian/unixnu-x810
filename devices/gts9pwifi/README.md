@@ -66,6 +66,8 @@ write with a SHA-256 read-back on the tablet.
 The platform seed (`unique_chip_id`, 8 hex digits) lives in the ignored
 `unixnu.local.toml` of the UniXNU checkout, never in this repository.
 
+See [docs/X710-vs-X810.md](docs/X710-vs-X810.md) for what the X710 UEFI shares with this board.
+
 ## Next steps
 
 1. Dump `/memory` and `/proc/iomem` from the tablet and fill `dts/gts9pwifi.dts`.
