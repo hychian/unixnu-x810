@@ -1,7 +1,7 @@
 #!/bin/sh
 # Build the second SM-X810 test: the first one's firmware and boot.img, and a vendor_boot whose
-# ramdisk is the real UniXNU payload (kernel.macho, its ADT and the generated menu). No trust
-# cache and no root filesystem yet: success is XNU's verbose log on screen, up to the root mount.
+# ramdisk is the real UniXNU payload (kernel.macho, its ADT, the IPSW trust caches and the generated
+# menu). No root filesystem yet: success is XNU's verbose log on screen, up to the root mount.
 #
 #   scripts/build-kernel-test.sh UEFI_CHECKOUT STOCK_VENDOR_BOOT OUTPUT_DIR
 #
@@ -22,7 +22,12 @@ cd "$unixnu"
 test -f "$target/kernel/kernel.macho" || { echo "no kernel: run ./unixnu build kernel" >&2; exit 1; }
 ./unixnu defconfig gts9pwifi_defconfig -D "$board"
 ./unixnu build firmware --uefi "$uefi" -D "$board"
-./unixnu build payload -D "$board"
+# The two IPSW trust caches, static first: the bundle the OS profile pins (trust_cache_sha256).
+./unixnu ipsw fetch StaticTrustCache Cryptex1,SystemTrustCache -D "$board"
+ipsw=out/ipsw/21H461
+python3 scripts/bundle-ipsw-trust.py "$ipsw/trust-bundle.bin" \
+    "$ipsw/044-76040-038.dmg.trustcache" "$ipsw/044-76034-038.dmg.trustcache"
+./unixnu build payload -D "$board" --trust-cache "$ipsw/trust-bundle.bin"
 ./unixnu bootimg -D "$board" --uefi "$uefi" --dtb "$uefi/Resources/DTBs/gts9pwifi.dtb" --ramdisk none
 cp "$target/boot/boot.img" "$out/boot.img"
 cp "$target/payload/payload.img" "$out/payload.img"

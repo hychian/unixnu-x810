@@ -44,7 +44,7 @@ scripts/build-kernel-test.sh ../../../uefi-gts9pwifi /path/to/x810-fedroid/vendo
 ```
 
 uses the same firmware and `boot.img`, and puts the real 64 MiB payload (prelinked kernel, ADT,
-generated menu) in `vendor_boot`. No trust cache or root filesystem yet: success is XNU's verbose
+IPSW trust cache bundle, generated menu) in `vendor_boot`. No root filesystem yet: success is XNU's verbose
 log on screen up to the root mount. It refuses to build while `/memory` in the DTS is zero.
 
 ## Testing on the tablet
