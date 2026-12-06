@@ -1,6 +1,10 @@
 # Kernel configuration: CONFIG_XNU_<NAME> becomes XNU_<NAME> for the kernel build script.
 # gts9pwifi_defconfig plus the SM8550 UFS driver (ShengUfs) for the Darwin root on sda34.
 # NativeUfsBlock binds to the original IOBlockStorageDevice through scripts/build-x810-storage-bindings.py.
+# Does not link yet: NativeUfs is always built with NATIVE_VERIFIED_BLOCK, so the kernel also needs the
+# VerifiedRoot provider (vr_open, vr_verify_block, vr_xnu_crypto, verified_root_key/_policies), i.e.
+# CONFIG_XNU_VERIFIED_ROOT_PROBE=y with build/verified-root-os-xnu-bundle/libVerifiedRootProbe.a, made from
+# owner-signed policies of the OS and SystemOS images (scripts/make-root-policies.py), as marble does.
 CONFIG_XNU_SOURCE_CORECRYPTO14=y
 CONFIG_XNU_SOURCE_PTHREAD=y
 CONFIG_XNU_ARM_DT_PLATFORM=y
