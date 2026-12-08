@@ -18,7 +18,7 @@ and `docs/Hardware-Notes.md`).
 | Configuration | Resolves: SoC `UniXNU-sm8550-common` 2dc650c, iPadOS 17.7.11, 7 drivers + XnuPrelink |
 | Device tree | Compiles; identity, ABL IDs and Samsung protected carveouts filled |
 | Kernel | Builds on Linux: prelinked `kernel.macho` sha256 `158f48c8328874a2a464bf88ef749ed92d1b626650fd5de303c745ab77fe1ca7` (commit 01d6165); binary kept out of this public repository |
-| Memory map | **Pending**: `/memory` banks of the 12 GiB board (read from the tablet) |
+| Memory map | `/memory` and `[payload.adt] owned_memory_size` set from the tablet (2026-12-08, [docs/X810-live-data.md](docs/X810-live-data.md)); the UEFI map covers every active fixed carveout |
 | UEFI | `uefi-gts9pwifi` (Mu-Silicium `gts9pwifiPkg` from the X710 `gts9wifiPkg`): X810 memory map covers all 67 measured fixed carveouts; not built yet; Qualcomm DXEs are still the X710 binaries |
 | Display | `GopFramebuffer` over ABL splash at `0xb8000000`; panel ANA38407 driver pending |
 | Storage | `RamBlock` root. UFS root kernel (`gts9pwifi_root_defconfig`: ShengUfs on sda34 + VerifiedRoot, header-only OS/SystemOS policies) links and prelinks: `kernel.macho` sha256 `5f5516da8e2c7a51b5d008aeafd5ee06babc36bff9c735d5ea341495f37ab9d0` (51 MB). Pending: userdata image with `OS.vroot`/`SystemOS.vroot`, root kernel args |
@@ -94,7 +94,6 @@ See [docs/X710-vs-X810.md](docs/X710-vs-X810.md) for what the X710 UEFI shares w
 
 ## Next steps
 
-1. Dump `/memory` and `/proc/iomem` from the tablet and fill `dts/gts9pwifi.dts`.
-2. Write the Mu-Silicium platform (`Platforms/Samsung/gts9pwifiPkg`) with
+1. Write the Mu-Silicium platform (`Platforms/Samsung/gts9pwifiPkg`) with
    `UniXNURamDiskDxe`, DiskIoDxe and FAT, and a GOP over the splash region.
-3. Build `firmware`, `payload` and `bootimg` and look for the DarwinBoot green band.
+2. Build `firmware`, `payload` and `bootimg` and look for the DarwinBoot green band.

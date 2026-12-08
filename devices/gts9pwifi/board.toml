@@ -17,11 +17,12 @@ include = ["ArmDTPlatform", "ArmCpu", "SoftwareAES", "XnuPrelink", "DarwinBoot",
            "ShengUfs", "VirtioMmioBlock", "VerifiedRoot"]
 
 # Darwin root on sda34, the old Android userdata (Android is not used; Fedora stays on sda35
-# linuxroot). LUN 0, 4096-byte LBAs; range from x810-fedroid docs/x810-research/PARTITION-LAYOUT.md
-# (post-split). Re-check against the tablet's GPT (scripts/x810-collect.sh) before any write.
+# linuxroot). LUN 0, 4096-byte LBAs, read from the tablet's own GPT (2026-12-08, header and entry
+# CRCs valid): userdata 3568128-32921599 (29353472 blocks, 112 GiB), linuxroot from 32921600. The
+# earlier last_lba 38792191 (x810-fedroid docs) ran 22 GiB into linuxroot. Re-read the GPT before any write.
 [userdata]
 first_lba = 3568128
-last_lba = 38792191
+last_lba = 32921599
 lba_bytes = 4096
 
 [kernel]
@@ -96,8 +97,9 @@ volume = "GTS9PWIFI"
 size_mib = 64
 loader = "firmware"
 title = "UniXNU"
-# 12 GiB board (SM-X810).
-dram_size = "0x300000000"
+# The DRAM range the DTS /memory declares (2 GiB at 0x80000000, as marble and fuxi); the 12 GiB
+# board's real banks are listed there. XNU's memory is owned_memory_size below.
+dram_size = "0x80000000"
 kernel_args = ["-v", "serial=3"]
 
 [package]
@@ -117,3 +119,6 @@ unixnu = "../.."
 # Supply the board's identity seed through --unique-chip-id.
 chip_id = "207"
 unique_chip_id = "required"
+# Memory DarwinBoot takes from the UEFI map for XNU: 4 GiB, as marble (SM8550, UFS root). The largest
+# free run on SM-X810 is 0x8_c0000000-0xa_eaf80000 (about 8.9 GiB, iomem 2026-12-08).
+owned_memory_size = "0x100000000"
