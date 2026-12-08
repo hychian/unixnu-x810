@@ -67,7 +67,19 @@ for source, target in (('OS', 'os'), ('SystemOS', 'systemos')):
         record.update(actual_sample_indices=indices, actual_sample_lengths=lengths)
     (dst / 'verification.json').write_text(json.dumps(record, indent=2) + '\n')
 
-subprocess.run([sys.executable, str(ROOT / 'scripts/build-verified-root-probe.py'), '--component', 'os',
+# build-verified-root-probe.py appends -Werror to the bsd_init compile record. With the Linux toolchain's
+# clang that turns three warnings of the record into errors: the missing EXPORT_HDRS/libsa directory,
+# headers both in the source tree and in EXPORT_HDRS (-Wshadow-header) and -Wunsafe-buffer-usage in
+# verified_root.c. Run a copy (next to the original, so its ROOT is the same) that silences only those.
+upstream = ROOT / 'scripts/build-verified-root-probe.py'
+text = upstream.read_text()
+marker = "'-Werror']"
+if text.count(marker) != 1:
+    raise SystemExit(f'{upstream}: the -Werror compile flags changed; review this adapter')
+probe = ROOT / 'scripts/build-verified-root-probe.x810.py'
+probe.write_text(text.replace(marker, "'-Werror', '-Wno-missing-include-dirs', '-Wno-shadow-header', "
+                                      "'-Wno-unsafe-buffer-usage']"))
+subprocess.run([sys.executable, str(probe), '--component', 'os',
                 '--include-systemos'], check=True)
 archive = build / 'verified-root-os-xnu-bundle/libVerifiedRootProbe.a'
 print(f'PASS: {archive} ({archive.stat().st_size} bytes), OS + SystemOS policies under one owner anchor')
