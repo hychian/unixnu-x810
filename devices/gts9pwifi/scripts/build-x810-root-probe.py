@@ -4,7 +4,7 @@
 Runs as a [kernel] archives step when XNU_VERIFIED_ROOT_PROBE=1. scripts/make-root-policies.py leaves
 each signed window in build/verified-root-{OS,SystemOS}; build-verified-root-probe.py (the marble
 path for 21H461) reads build/verified-root-{os,systemos}, and for the OS window four original sample
-blocks. This step lays those out, takes the samples from the raw OS disk and checks each against the
+blocks. This step lays those out (header-only policies unless X810_ROOT_FULL_TABLES=1), takes the samples from the raw OS disk and checks each against the
 signed table with the host verifier, then builds build/verified-root-os-xnu-bundle/libVerifiedRootProbe.a.
 
 The raw OS disk is X810_OS_RAW, or out/ipsw/21H461/raw/OS.raw of the checkout.
@@ -42,11 +42,15 @@ native.vr_host_block.argtypes = [ctypes.POINTER(View), ctypes.c_uint64, ctypes.c
 for source, target in (('OS', 'os'), ('SystemOS', 'systemos')):
     src, dst = build / f'verified-root-{source}', build / f'verified-root-{target}'
     dst.mkdir(exist_ok=True)
-    for entry in ('manifest.bin', 'trusted-key.bin'):
-        shutil.copyfile(src / entry, dst / entry)
+    # Header-only by default: the kernel keeps the 544-byte signed header and ShengUfs reads the hash
+    # table from the userdata object <window>.vroot (build/verified-root-<window>/hashes.bin), checked
+    # against the signed digest. X810_ROOT_FULL_TABLES=1 embeds the full tables instead (73 MB: the
+    # kernel then no longer fits the 96 MiB boot or vendor_boot partition).
+    manifest = (src / 'manifest.bin').read_bytes()
+    (dst / 'manifest.bin').write_bytes(manifest if os.environ.get('X810_ROOT_FULL_TABLES') == '1' else manifest[:544])
+    shutil.copyfile(src / 'trusted-key.bin', dst / 'trusted-key.bin')
     record = json.loads((src / 'verification.json').read_text())
     if target == 'os':
-        manifest = (src / 'manifest.bin').read_bytes()
         encoded, anchor, view = (ctypes.create_string_buffer(manifest),
                                  ctypes.create_string_buffer((src / 'trusted-key.bin').read_bytes()), View())
         if native.vr_host_open(encoded, len(manifest), anchor, record['generation'], ctypes.byref(view)):
