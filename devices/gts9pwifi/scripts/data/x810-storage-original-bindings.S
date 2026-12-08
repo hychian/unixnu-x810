@@ -44,3 +44,12 @@
 .set __ZNK20IOBlockStorageDevice12getMetaClassEv, 0xfffffff00496edc4
 .globl __ZTV20IOBlockStorageDevice
 .set __ZTV20IOBlockStorageDevice, 0xfffffff005cb44c0
+
+// Not from marble: ShengUfs calls boot_progress_poll() after each verified block through a weak
+// reference, and the static kernel link cannot leave it unresolved. No BootProgress layer on this
+// board yet, so a weak no-op; a linked BootProgress definition wins.
+.globl _boot_progress_poll
+.weak_definition _boot_progress_poll
+.p2align 2
+_boot_progress_poll:
+    ret
