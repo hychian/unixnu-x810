@@ -45,6 +45,7 @@ archives = [
   "component:VirtioMmioBlock",
   "component:ShengUfs",
   "build-x810-storage-bindings.py",
+  "build-x810-root-probe.py",
 ]
 
 [device_tree]
