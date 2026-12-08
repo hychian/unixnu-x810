@@ -21,7 +21,7 @@ and `docs/Hardware-Notes.md`).
 | Memory map | **Pending**: `/memory` banks of the 12 GiB board (read from the tablet) |
 | UEFI | `uefi-gts9pwifi` (Mu-Silicium `gts9pwifiPkg` from the X710 `gts9wifiPkg`): X810 memory map covers all 67 measured fixed carveouts; not built yet; Qualcomm DXEs are still the X710 binaries |
 | Display | `GopFramebuffer` over ABL splash at `0xb8000000`; panel ANA38407 driver pending |
-| Storage | `RamBlock` root. `ShengUfs` wired for sda34 (`gts9pwifi_root_defconfig`, LBAs in `[userdata]`); compiles and binds, the link still needs the owner-signed VerifiedRoot policies of the OS/SystemOS images |
+| Storage | `RamBlock` root. UFS root kernel (`gts9pwifi_root_defconfig`: ShengUfs on sda34 + VerifiedRoot, header-only OS/SystemOS policies) links and prelinks: `kernel.macho` sha256 `5f5516da8e2c7a51b5d008aeafd5ee06babc36bff9c735d5ea341495f37ab9d0` (51 MB). Pending: userdata image with `OS.vroot`/`SystemOS.vroot`, root kernel args |
 | Touch FTS1BA90A, Wi-Fi WCN6855, audio CS35L45, S Pen, keyboard | No component yet |
 
 ## First test: firmware and menu only
