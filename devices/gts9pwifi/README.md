@@ -66,6 +66,29 @@ write with a SHA-256 read-back on the tablet.
 The platform seed (`unique_chip_id`, 8 hex digits) lives in the ignored
 `unixnu.local.toml` of the UniXNU checkout, never in this repository.
 
+## Root policies (UFS root, sda34)
+
+`scripts/policies/ipados-17.7.11-21H461/{OS,SystemOS}` hold the signed 544-byte headers, the
+owner's public anchor and the verification records of the two root windows:
+
+| Window | Raw disk sha256 | 4 KiB blocks | APFS volume |
+| --- | --- | --- | --- |
+| OS (`044-76040-038.dmg`) | `e5634d04a8ac35f024845f583394e0a35deb26a04cb0c00286a8674e25a9a4f2` | 1483785 | `04769D26-2CA0-4825-B443-E2E5F88300F2` |
+| SystemOS (`044-76034-038.dmg`) | `b4908cde41d23e6bc05e6af51a2c9eeb00cf0f863a6a18b1600c96a3fd70414f` | 806400 | `8846FE78-2910-4297-AF97-D59BB6F8FC16` |
+
+The private owner key and the full hash tables (`OS.vroot`, `SystemOS.vroot`) stay in the
+ignored build tree (`build/verified-root-host/keys`, `build/verified-root-{OS,SystemOS}`).
+A new key means re-signing both windows and rebuilding the kernel. On Linux, apply
+`patches/host/verifiedroot-linux-host.patch` to `kits/VerifiedRoot` first, then:
+
+```sh
+./unixnu ipsw fetch OS Cryptex1,SystemOS -D devices/gts9pwifi
+# raw disk of each dmg (udif.py), then:
+python3 scripts/make-root-policies.py --tree TREE --output devices/gts9pwifi/scripts/policies/ipados-17.7.11-21H461 \
+    --window OS=OS.raw:04769D26-2CA0-4825-B443-E2E5F88300F2 \
+    --window SystemOS=SystemOS.raw:8846FE78-2910-4297-AF97-D59BB6F8FC16
+```
+
 See [docs/X710-vs-X810.md](docs/X710-vs-X810.md) for what the X710 UEFI shares with this board.
 
 ## Next steps
