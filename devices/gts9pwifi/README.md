@@ -68,8 +68,9 @@ The platform seed (`unique_chip_id`, 8 hex digits) lives in the ignored
 
 ## Root policies (UFS root, sda34)
 
-`scripts/policies/ipados-17.7.11-21H461/{OS,SystemOS}` hold the signed 544-byte headers, the
-owner's public anchor and the verification records of the two root windows:
+`scripts/policies/ipados-17.7.11-21H461/{OS,SystemOS}/verification.json` record the two signed
+root windows. Their `manifest.header.bin` (signed 544-byte header) and `trusted-key.bin` (owner
+anchor) sit next to them but are ignored (`*.bin`), as upstream ships them:
 
 | Window | Raw disk sha256 | 4 KiB blocks | APFS volume |
 | --- | --- | --- | --- |
