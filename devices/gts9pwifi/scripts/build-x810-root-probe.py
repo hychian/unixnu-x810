@@ -87,3 +87,10 @@ subprocess.run([sys.executable, str(probe), '--component', 'os',
                 '--include-systemos'], check=True)
 archive = build / 'verified-root-os-xnu-bundle/libVerifiedRootProbe.a'
 print(f'PASS: {archive} ({archive.stat().st_size} bytes), OS + SystemOS policies under one owner anchor')
+
+# Owner root acceptance (XNU_OWNER_ROOT_TRUST) also links the VirtioMmioBlock driver built against the same
+# policy bundle (marble's build-arm-driver.py NativeVirtioBlock --verified-root --verified-root-bundle).
+if os.environ.get('XNU_OWNER_ROOT_TRUST') == '1':
+    subprocess.run([sys.executable, str(ROOT / 'scripts/build-arm-driver.py'), 'NativeVirtioBlock', '--verified-root',
+                    '--verified-root-bundle'], check=True)
+    print('PASS:', build / 'virtio-mmio-block-verified-bundle/libVirtioMmioBlock.a')

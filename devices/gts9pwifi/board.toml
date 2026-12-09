@@ -122,3 +122,10 @@ unique_chip_id = "required"
 # Memory DarwinBoot takes from the UEFI map for XNU: 4 GiB, as marble (SM8550, UFS root). The largest
 # free run on SM-X810 is 0x8_c0000000-0xa_eaf80000 (about 8.9 GiB, iomem 2026-12-08).
 owned_memory_size = "0x100000000"
+# The root the UFS kernel mounts: the 21H461 OS volume (signed window OS); unused by the RAM-root kernel.
+root_match_volume_uuid = "04769D26-2CA0-4825-B443-E2E5F88300F2"
+
+# kern.hv_vmm_present=1: watchdogd exits 0 when the Apple IOWatchdog service is absent instead of trapping,
+# which launchd's panic-on-exit would turn into a panic. This board, like marble, has no wdt node.
+[adt.defaults.u32]
+vmm-present = 1

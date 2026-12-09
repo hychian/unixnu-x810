@@ -13,3 +13,17 @@ CONFIG_XNU_CRYPTO_BOOTSTRAP="prelinked"
 CONFIG_XNU_NATIVE_UFS=y
 CONFIG_XNU_VERIFIED_ROOT_PROBE=y
 CONFIG_XNU_VERIFIED_ROOT_ARCHIVE="{tree}/build/verified-root-os-xnu-bundle/libVerifiedRootProbe.a"
+# Owner-verified root as sheng and marble boot iOS 17 from UFS: the mounted root is bound to the signed OS
+# policy (audit) and accepted (trust, which also needs the verified VirtioMmioBlock bundle that
+# build-x810-root-probe.py builds), the SystemOS cryptex is mounted from its window and joined to the
+# root, and the boot manifest launchd's mount -P 1 needs is published. No Data volume yet: its seed is
+# made with macOS hdiutil (seed-data-grow), so OWNER_DATA_MOUNT stays off and launchd will stop there.
+CONFIG_XNU_OWNER_ROOT_AUDIT=y
+CONFIG_XNU_OWNER_ROOT_TRUST=y
+CONFIG_XNU_NATIVE_VIRTIO_BLOCK=y
+CONFIG_XNU_NATIVE_VIRTIO_BLOCK_ARCHIVE="{tree}/build/virtio-mmio-block-verified-bundle/libVirtioMmioBlock.a"
+CONFIG_XNU_OWNER_CACHE_MOUNT=y
+CONFIG_XNU_OWNER_CACHE_STARTUP=y
+CONFIG_XNU_OWNER_BOOT_MANIFEST=y
+CONFIG_XNU_OWNER_UNION_SYSTEMOS=y
+CONFIG_XNU_OWNER_CACHE_VOLUME_UUID="8846FE78-2910-4297-AF97-D59BB6F8FC16"
