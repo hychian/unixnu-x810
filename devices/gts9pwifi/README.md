@@ -21,7 +21,7 @@ and `docs/Hardware-Notes.md`).
 | Memory map | `/memory` and `[payload.adt] owned_memory_size` set from the tablet (2026-12-08, [docs/X810-live-data.md](docs/X810-live-data.md)); the UEFI map covers every active fixed carveout |
 | UEFI | `uefi-gts9pwifi` (Mu-Silicium `gts9pwifiPkg` from the X710 `gts9wifiPkg`): X810 memory map covers all 67 measured fixed carveouts; not built yet; Qualcomm DXEs are still the X710 binaries |
 | Display | `GopFramebuffer` over ABL splash at `0xb8000000`; panel ANA38407 driver pending |
-| Storage | `RamBlock` root. UFS root kernel (`gts9pwifi_root_defconfig`: ShengUfs on sda34 + VerifiedRoot, header-only OS/SystemOS policies) links and prelinks: `kernel.macho` sha256 `5f5516da8e2c7a51b5d008aeafd5ee06babc36bff9c735d5ea341495f37ab9d0` (51 MB). Pending: userdata image with `OS.vroot`/`SystemOS.vroot`, root kernel args |
+| Storage | `RamBlock` root. UFS root kernel (`gts9pwifi_root_defconfig`: ShengUfs on sda34 + VerifiedRoot header-only OS/SystemOS policies + owner root trust, cache startup, SystemOS union) links and prelinks: `kernel.macho` sha256 `7519561fd88b2a933d6e702d16178734e5256b2630743819b8212699dbe19b3e` (51 MB). Root image for sda34: `scripts/x810-install-root.py` (checked byte for byte against `./unixnu build userdata`). No Data volume yet |
 | Touch FTS1BA90A, Wi-Fi WCN6855, audio CS35L45, S Pen, keyboard | No component yet |
 
 ## First test: firmware and menu only
@@ -89,6 +89,32 @@ python3 scripts/make-root-policies.py --tree TREE --output devices/gts9pwifi/scr
     --window OS=OS.raw:04769D26-2CA0-4825-B443-E2E5F88300F2 \
     --window SystemOS=SystemOS.raw:8846FE78-2910-4297-AF97-D59BB6F8FC16
 ```
+
+## Third test: root on sda34
+
+`scripts/x810-install-root.py` writes the root to sda34 (GPT `userdata`) from Fedora on the tablet,
+with no PC: it fetches the two disk images from Apple's 21H461 IPSW by HTTP range, expands them,
+recomputes the 4 KiB hash tables, checks every SHA-256 against `scripts/data/x810-userdata-root.json`,
+writes the 4 KiB root header last and reads everything back. It refuses any partition whose start and
+size differ from the measured sda34 (LBA 3568128-32921599) and asks for `ERASE-SDA34` before writing:
+the first 8.81 GiB of sda34 are overwritten, so Android's data there is lost. Fedora (sda35) is untouched.
+
+```sh
+sudo dnf install lzfse git python3
+git clone -b claude/exciting-hamilton-e1eys5 https://github.com/hychian/unixnu-x810 && cd unixnu-x810
+sudo python3 devices/gts9pwifi/scripts/x810-install-root.py --work /home/x810-root-work   # 6.5 GiB free
+```
+
+`--image FILE` writes into a file instead; on 2026-12-09 that file matched the reference image
+(sha256 `f7c29dc9ce667c4f9d4199fbf322028e41686edaf0075869d3fdc2b22689775d`).
+
+```sh
+scripts/build-root-test.sh ../../../uefi-gts9pwifi /path/to/x810-fedroid/vendor_boot.img out-root-test
+```
+
+builds `vendor_boot` with the root kernel and `native-ufs-root=1 native-ufs-stats-delay=30 boot-progress=2`.
+Success is ShengUfs finding `userdata` and the SHNGROOT header, APFS mounting OS
+(`04769D26-...`) as root and launchd starting; with no Data volume it then stops.
 
 See [docs/X710-vs-X810.md](docs/X710-vs-X810.md) for what the X710 UEFI shares with this board.
 
